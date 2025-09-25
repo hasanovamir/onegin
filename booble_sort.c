@@ -1,8 +1,9 @@
 #include "onegin.h"
 
-enum func_status booble_sort (struct func_parametrs* data)
+func_status booble_sort (struct func_parametrs* data)
 {
-    RETURN_IF_ERR (data == NULL, "the data was not passed to the function", data, STATUS_DATA_TRANSMITION_ERR);
+    if (data == NULL)
+        MYASSERT (STATUS_DATA_TRANSMITION_ERR,;);
 
     int status = 0;
 
@@ -14,15 +15,14 @@ enum func_status booble_sort (struct func_parametrs* data)
         {
             if (my_strcmp((data->line_array)[i], (data->line_array)[i + 1]) > 0)
             {
-                int swap_status = swap ((data->line_array) + i, (data->line_array) + i + 1);
-                RETURN_IF_ERR (swap_status != 0, "incorrect operation of the swap", data, STATUS_SWAP_ERR);
+                MYASSERT (swap ((data->line_array) + i, (data->line_array) + i + 1),;);
 
                 status = 0;
             }
         }
     }
     
-    delete_empty_lines (data);
+    MYASSERT (delete_empty_lines (data),;);
 
     return STATUS_CORRECT_OPERATION;
 }
@@ -30,6 +30,12 @@ enum func_status booble_sort (struct func_parametrs* data)
 
 int my_strcmp (char* str1, char* str2)
 {
+    if (str1 == NULL || str2 == NULL)
+    {
+        fprintf (stderr, "DATA_TRANSMITION_ERR in func my_strcmp");
+        exit (1);
+    }
+
     int status_of_boundary_cond = 0;
     if ((status_of_boundary_cond = check_boundary_cond (*str1, *str2)) != NOONEEND)
         return status_of_boundary_cond;
@@ -45,7 +51,7 @@ int my_strcmp (char* str1, char* str2)
         if (tolower (*str1) == tolower (*str2))
         {
             if (*str1 == '\n' && *str2 == '\n')
-                return STATUS_CORRECT_OPERATION;
+                return 0;
 
             str1++;
             str2++;
@@ -56,8 +62,11 @@ int my_strcmp (char* str1, char* str2)
 }
 
 
-enum func_status swap (char** str1, char** str2)
+func_status swap (char** str1, char** str2)
 {
+    if (str1 == NULL || str2 == NULL)
+        MYASSERT (STATUS_SWAP_ERR,;);
+
     char* help_pointer = NULL;
 
     help_pointer = *str1;
@@ -68,7 +77,7 @@ enum func_status swap (char** str1, char** str2)
 }
 
 
-enum is_boundary_cond check_boundary_cond (char sym_1, char sym_2)
+is_boundary_cond check_boundary_cond (char sym_1, char sym_2)
 {
     if (sym_1 == '\n' && sym_2 != '\n')
         return LEFTEND;
@@ -99,18 +108,11 @@ char* search_alpha_or_digit (char* str)
 }
 
 
-char* find_nextstr (char* string)
+func_status delete_empty_lines (struct func_parametrs* data)
 {
-    int i = 0;
-    while (string[i] != '\n')
-        i++;
+    if (data == NULL)
+        MYASSERT (STATUS_DATA_TRANSMITION_ERR,;);
 
-    return &string[i];
-}
-
-
-enum func_status delete_empty_lines (struct func_parametrs* data)
-{
     while ((data->line_array)[data->num_of_lines - 1][0] == '\n')
     {
         data->readed_val -= 1;

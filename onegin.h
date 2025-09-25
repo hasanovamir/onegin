@@ -1,30 +1,23 @@
-#include <stdio.h>//enum с возвращаемыми значениями
+#ifndef ONEGIN_H
+#define ONEGIN_H
+
+#include <stdio.h>
 #include <stdlib.h>
 #include <ctype.h>
-#include <string.h>//передача констов
+#include <string.h>
 #include <sys/stat.h>
 #include <assert.h>
+//cleanup
 
-#ifdef NDEBUG
-#define MYASSERT(cond, errstr, data)\
-    if (cond)\
+// #define ERRCASE(enum) эту хуйню я кстати не понял
+//     case enum:
+//         enum
+
+#define EXIT_IF_ERR(cond, errstr)\
+ if (cond)\
     {\
         printf (errstr);\
-        free (data->line_array);\
-        free (data->elements_array);\
         exit (1);\
-    }
-#endif
-
-#define RETURN_IF_ERR(cond, errstr, data, return_val)\
-    if (cond)\
-    {\
-        fprintf(stderr, errstr);\
-        fclose (data->readable_file);\
-        fclose (data->writable_file);\
-        free (data->line_array);\
-        free (data->elements_array);\
-        return return_val;\
     }
 
 struct func_parametrs 
@@ -34,8 +27,12 @@ struct func_parametrs
     int readed_val;
     char* elements_array;
     char** line_array;
-    FILE* readable_file;
-    FILE* writable_file;
+};
+
+struct files 
+{
+    FILE* r_file;
+    FILE* w_file;
 };
 
 enum is_boundary_cond 
@@ -46,7 +43,7 @@ enum is_boundary_cond
     RIGHTEND = -1
 };
 
-enum func_status
+typedef enum
 {
     STATUS_CLEAN_MEM_ERR = -19,   
     STATUS_FREAD_ERR = -18,
@@ -69,22 +66,40 @@ enum func_status
     STATUS_DATA_TRANSMITION_ERR = -1,
     STATUS_CORRECT_OPERATION = 0
 
-};
+}func_status;
 
-enum func_status open_R_file (struct func_parametrs* data);
-enum func_status creat_el_array (struct func_parametrs* data);//может туда и название стоит передавать?
-enum func_status add_nstrsym_to_end (struct func_parametrs* data);
-enum func_status creat_line_array (struct func_parametrs* data);
-enum func_status open_W_file (struct func_parametrs* data);
-enum func_status write_to_file (struct func_parametrs* data);
-enum func_status booble_sort (struct func_parametrs* data);
-enum func_status count_num_of_lines (struct func_parametrs* data);
-enum func_status filling_line_array (struct func_parametrs* data);
+#ifdef NDEBUG
+#define MYASSERT(status, action) do \
+{\
+    func_status _status_val_ = status;\
+    if (_status_val_)\
+    {\
+        fprintf(stderr, "%s in %s: line :%d func:%s\n", strerr(_status_val_), __FILE__, __LINE__, __PRETTY_FUNCTION__);\
+        action;\
+        return _status_val_;\
+    }\
+} while (0)
+#else
+    #define MYASSERT(status, action) status; action;
+#endif
+
+func_status open_R_file (struct func_parametrs* data);
+func_status creat_el_array (struct func_parametrs* data);
+func_status add_nstrsym_to_end (struct func_parametrs* data);
+func_status creat_line_array (struct func_parametrs* data);
+func_status open_W_file (struct func_parametrs* data);
+func_status write_to_file (struct func_parametrs* data, struct files* file);
+func_status booble_sort (struct func_parametrs* data);
+func_status count_num_of_lines (struct func_parametrs* data);
+func_status filling_line_array (struct func_parametrs* data);
 char* find_nextstr (char* string);
 int my_strcmp (char* str1, char* str2);
-enum is_boundary_cond check_boundary_cond (char sym_1, char sym_2);
-enum func_status swap (char** str1, char** str2);
+is_boundary_cond check_boundary_cond (char sym_1, char sym_2);
+func_status swap (char** str1, char** str2);
 char* skip_useless_sym (char* str);
 char* search_alpha_or_digit (char* str);
-enum func_status delete_empty_lines (struct func_parametrs* data);
-enum func_status clean_mem (struct func_parametrs* data);
+func_status delete_empty_lines (struct func_parametrs* data);
+func_status clean_mem (struct func_parametrs data);
+const char* strerr(func_status status);
+
+#endif

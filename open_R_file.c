@@ -1,47 +1,47 @@
 #include "onegin.h"
 
-enum func_status open_R_file (struct func_parametrs* data)
+func_status open_R_file (struct func_parametrs* data)
 {
-    RETURN_IF_ERR (data == NULL, "the data was not passed to the function", data, STATUS_DATA_TRANSMITION_ERR);
+    if (data == NULL)
+        MYASSERT (STATUS_DATA_TRANSMITION_ERR,;);
 
-    data->readable_file = fopen ("onegin.txt", "r");
-    MYASSERT (data->readable_file == NULL, "readable file didnt open", data);
+    struct files file = {};
+
+    file.r_file = fopen ("onegin.txt", "r");
+    EXIT_IF_ERR (file.r_file == NULL, "readable file cant open");
 
     struct stat statistic = {};
-    int stat_return_val = stat ("onegin.txt", &statistic);
-    RETURN_IF_ERR (stat_return_val == -1, "incorrect operation of the stat", data, STATUS_STAT_ERR);
-
+    stat ("onegin.txt", &statistic);
     data->num_of_el = statistic.st_size;
 
-    creat_el_array (data);
-    MYASSERT (data->elements_array == NULL, "no mem to el array", data);
+    MYASSERT (creat_el_array (data),;);
 
-    data->readed_val = (int)fread (data->elements_array, sizeof (char), data->num_of_el, data->readable_file);
-    RETURN_IF_ERR (data->readed_val == 0, "incorrect operation of the fread", data, STATUS_FREAD_ERR);
+    data->readed_val = (int)fread (data->elements_array, sizeof (char), data->num_of_el, file.r_file);
 
-    int add_nsym_status = add_nstrsym_to_end (data);
-    RETURN_IF_ERR (add_nsym_status != 0, "incorrect operation of the add_nstrsym_to_end", data, STATUS_ADD_NSTRSYM_ERR);
+    MYASSERT (add_nstrsym_to_end (data),;);
     
-    fclose (data->readable_file);
+    fclose (file.r_file);
 
     return STATUS_CORRECT_OPERATION;
 }
 
 
-enum func_status creat_el_array (struct func_parametrs* data)
+func_status creat_el_array (struct func_parametrs* data)
 {
-    RETURN_IF_ERR (data == NULL, "the data was not passed to the function", data, STATUS_DATA_TRANSMITION_ERR);
+    if (data == NULL)
+        MYASSERT (STATUS_DATA_TRANSMITION_ERR,;);
 
     data->elements_array = (char*)calloc ((data->num_of_el), sizeof (char));
-    MYASSERT (data->elements_array == NULL, "no memory allocated to elements array", data);
+    EXIT_IF_ERR (data->elements_array == NULL, "NO MEM TO EL_ARRAY");
 
     return STATUS_CORRECT_OPERATION;
 }
 
 
-enum func_status add_nstrsym_to_end (struct func_parametrs* data)
+func_status add_nstrsym_to_end (struct func_parametrs* data)
 {
-    RETURN_IF_ERR (data == NULL, "the data was not passed to the function", data, STATUS_DATA_TRANSMITION_ERR);
+    if (data == NULL)
+        MYASSERT (STATUS_DATA_TRANSMITION_ERR,;);
 
     if ((data->readed_val) > 0 && data->elements_array[(data->readed_val) - 1] != '\n')
     {
